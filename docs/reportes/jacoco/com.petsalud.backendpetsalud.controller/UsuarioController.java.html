@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backendpetsalud</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.backendpetsalud.controller</a> &gt; <span class="el_source">UsuarioController.java</span></div><h1>UsuarioController.java</h1><pre class="source lang-java linenums">package com.petsalud.backendpetsalud.controller;
+
+import com.petsalud.backendpetsalud.entity.Rol;
+import com.petsalud.backendpetsalud.entity.Usuario;
+import com.petsalud.backendpetsalud.service.UsuarioService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/usuarios&quot;)
+<span class="fc" id="L14">public class UsuarioController {</span>
+
+    @Autowired
+    private UsuarioService usuarioService;
+
+    @PostMapping(&quot;/registro&quot;)
+    public ResponseEntity&lt;Usuario&gt; registrarUsuario(@RequestBody Usuario usuario) {
+        // El auto-registro publico siempre crea clientes: evita que alguien se asigne ADMIN o VETERINARIO
+<span class="fc" id="L22">        usuario.setRol(Rol.CLIENTE);</span>
+<span class="fc" id="L23">        Usuario nuevoUsuario = usuarioService.registrarUsuario(usuario);</span>
+<span class="fc" id="L24">        return ResponseEntity.ok(nuevoUsuario);</span>
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Usuario&gt; obtenerUsuarioPorId(@PathVariable Long id) {
+<span class="fc" id="L29">        return usuarioService.obtenerUsuarioPorId(id)</span>
+<span class="fc" id="L30">                .map(ResponseEntity::ok)</span>
+<span class="fc" id="L31">                .orElse(ResponseEntity.notFound().build());</span>
+    }
+
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Usuario&gt; actualizarUsuario(@PathVariable Long id, @RequestBody Usuario usuario) {
+<span class="fc" id="L36">        Usuario usuarioActualizado = usuarioService.actualizarUsuario(id, usuario);</span>
+<span class="fc" id="L37">        return ResponseEntity.ok(usuarioActualizado);</span>
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; eliminarUsuario(@PathVariable Long id) {
+<span class="fc" id="L42">        usuarioService.eliminarUsuario(id);</span>
+<span class="fc" id="L43">        return ResponseEntity.noContent().build();</span>
+    }
+
+    @GetMapping
+    public ResponseEntity&lt;List&lt;Usuario&gt;&gt; listarUsuarios() {
+<span class="fc" id="L48">        List&lt;Usuario&gt; usuarios = usuarioService.listarUsuarios();</span>
+<span class="fc" id="L49">        return ResponseEntity.ok(usuarios);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

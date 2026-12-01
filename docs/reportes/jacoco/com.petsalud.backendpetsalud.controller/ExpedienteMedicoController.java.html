@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ExpedienteMedicoController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backendpetsalud</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.backendpetsalud.controller</a> &gt; <span class="el_source">ExpedienteMedicoController.java</span></div><h1>ExpedienteMedicoController.java</h1><pre class="source lang-java linenums">package com.petsalud.backendpetsalud.controller;
+
+import com.petsalud.backendpetsalud.entity.ExpedienteMedico;
+import com.petsalud.backendpetsalud.service.ExpedienteMedicoService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/expedientes&quot;)
+<span class="fc" id="L12">public class ExpedienteMedicoController {</span>
+
+    @Autowired
+    private ExpedienteMedicoService expedienteMedicoService;
+
+    @PostMapping
+    public ResponseEntity&lt;ExpedienteMedico&gt; agregarRegistro(
+            @RequestParam Long mascotaId,
+            @RequestParam Long veterinarioId,
+            @RequestBody ExpedienteMedico registro) {
+<span class="fc" id="L22">        ExpedienteMedico nuevoRegistro = expedienteMedicoService.agregarRegistro(mascotaId, veterinarioId, registro);</span>
+<span class="fc" id="L23">        return ResponseEntity.ok(nuevoRegistro);</span>
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;ExpedienteMedico&gt; obtenerRegistroPorId(@PathVariable Long id) {
+<span class="fc" id="L28">        return expedienteMedicoService.obtenerRegistroPorId(id)</span>
+<span class="fc" id="L29">                .map(ResponseEntity::ok)</span>
+<span class="fc" id="L30">                .orElse(ResponseEntity.notFound().build());</span>
+    }
+
+    @GetMapping(&quot;/mascota/{mascotaId}&quot;)
+    public ResponseEntity&lt;List&lt;ExpedienteMedico&gt;&gt; listarRegistrosPorMascota(@PathVariable Long mascotaId) {
+<span class="fc" id="L35">        List&lt;ExpedienteMedico&gt; registros = expedienteMedicoService.listarRegistrosPorMascota(mascotaId);</span>
+<span class="fc" id="L36">        return ResponseEntity.ok(registros);</span>
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; eliminarRegistro(@PathVariable Long id) {
+<span class="fc" id="L41">        expedienteMedicoService.eliminarRegistro(id);</span>
+<span class="fc" id="L42">        return ResponseEntity.noContent().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

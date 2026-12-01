@@ -1,6 +1,7 @@
 package com.petsalud.backendpetsalud.service;
 
 import com.petsalud.backendpetsalud.entity.Mascota;
+import com.petsalud.backendpetsalud.entity.Rol;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.repository.MascotaRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
@@ -22,8 +23,12 @@ public class MascotaServiceImpl implements MascotaService {
 
     @Override
     public Mascota registrarMascota(Mascota mascota, Long propietarioId) {
+        validarDatos(mascota);
         Usuario propietario = usuarioRepository.findById(propietarioId)
                 .orElseThrow(() -> new IllegalArgumentException("Propietario no encontrado"));
+        if (propietario.getRol() != Rol.CLIENTE) {
+            throw new IllegalArgumentException("Solo un usuario con rol CLIENTE puede ser propietario de una mascota");
+        }
 
         mascota.setPropietario(propietario);
         return mascotaRepository.save(mascota);
@@ -36,6 +41,7 @@ public class MascotaServiceImpl implements MascotaService {
 
     @Override
     public Mascota actualizarMascota(Long id, Mascota mascotaActualizada) {
+        validarDatos(mascotaActualizada);
         return mascotaRepository.findById(id).map(mascota -> {
             mascota.setNombre(mascotaActualizada.getNombre());
             mascota.setEspecie(mascotaActualizada.getEspecie());
@@ -54,5 +60,14 @@ public class MascotaServiceImpl implements MascotaService {
     @Override
     public List<Mascota> listarMascotasPorPropietario(Long propietarioId) {
         return mascotaRepository.findByPropietarioId(propietarioId);
+    }
+
+    private void validarDatos(Mascota mascota) {
+        if (mascota.getNombre() == null || mascota.getNombre().isBlank()) {
+            throw new IllegalArgumentException("El nombre de la mascota es obligatorio");
+        }
+        if (mascota.getEspecie() == null || mascota.getEspecie().isBlank()) {
+            throw new IllegalArgumentException("La especie de la mascota es obligatoria");
+        }
     }
 }

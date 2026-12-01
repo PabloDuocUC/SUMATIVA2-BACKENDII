@@ -59,3 +59,13 @@ Requiere MySQL. Variables opcionales: `DB_URL`, `DB_USER`, `DB_PASSWORD` (por de
 ## Historial
 1. **Configuración del entorno y pruebas sobre el código original**: se ejecutaron contra el backend entregado y evidenciaron los defectos.
 2. **Correcciones guiadas por las pruebas**: control de horarios, cancelación por estado, validaciones, cifrado de contraseñas, reglas de seguridad por rol, manejo de errores y relaciones entre entidades.
+
+## Evidencias incluidas en el repositorio
+- `docs/capturas/` — capturas de la ejecución en IntelliJ (antes y después de las correcciones).
+- `docs/reportes/jacoco/index.html` — reporte de cobertura (99 % líneas, 98 % instrucciones, 96 % ramas).
+- `docs/reportes/surefire-report.html` — reporte de resultados (126 pruebas, 100 % de éxito).
+
+| Ejecución | Pruebas | Fallas | Errores | Resultado |
+|---|---|---|---|---|
+| 1. Código original | 120 | 52 | 7 | BUILD FAILURE |
+| 2. Con correcciones | 126 | 0 | 0 | BUILD SUCCESS (incluye `jacoco:check`) |

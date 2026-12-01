@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CitaServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backendpetsalud</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.backendpetsalud.service</a> &gt; <span class="el_source">CitaServiceImpl.java</span></div><h1>CitaServiceImpl.java</h1><pre class="source lang-java linenums">package com.petsalud.backendpetsalud.service;
+
+import com.petsalud.backendpetsalud.entity.Cita;
+import com.petsalud.backendpetsalud.entity.Mascota;
+import com.petsalud.backendpetsalud.entity.Rol;
+import com.petsalud.backendpetsalud.entity.Usuario;
+import com.petsalud.backendpetsalud.repository.CitaRepository;
+import com.petsalud.backendpetsalud.repository.MascotaRepository;
+import com.petsalud.backendpetsalud.repository.UsuarioRepository;
+import com.petsalud.backendpetsalud.service.CitaService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
+import java.util.Optional;
+
+@Service
+<span class="fc" id="L20">public class CitaServiceImpl implements CitaService {</span>
+
+    /** Estados permitidos por el negocio para una cita. */
+<span class="fc" id="L23">    private static final Set&lt;String&gt; ESTADOS_VALIDOS = Set.of(&quot;Agendada&quot;, &quot;Completada&quot;, &quot;Cancelada&quot;);</span>
+
+    @Autowired
+    private CitaRepository citaRepository;
+
+    @Autowired
+    private MascotaRepository mascotaRepository;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Override
+    public Cita agendarCita(Long mascotaId, Long veterinarioId, LocalDateTime fechaHora, String motivo) {
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (fechaHora == null) {</span>
+<span class="fc" id="L37">            throw new IllegalArgumentException(&quot;La fecha y hora de la cita son obligatorias&quot;);</span>
+        }
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (fechaHora.isBefore(LocalDateTime.now())) {</span>
+<span class="fc" id="L40">            throw new IllegalArgumentException(&quot;No se puede agendar una cita en el pasado&quot;);</span>
+        }
+<span class="pc bpc" id="L42" title="1 of 4 branches missed.">        if (motivo == null || motivo.isBlank()) {</span>
+<span class="fc" id="L43">            throw new IllegalArgumentException(&quot;El motivo de la cita es obligatorio&quot;);</span>
+        }
+
+<span class="fc" id="L46">        Mascota mascota = mascotaRepository.findById(mascotaId)</span>
+<span class="fc" id="L47">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Mascota no encontrada&quot;));</span>
+
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (mascota.getPropietario() == null) {</span>
+<span class="fc" id="L50">            throw new IllegalArgumentException(&quot;La mascota no tiene un propietario registrado&quot;);</span>
+        }
+
+<span class="fc" id="L53">        Usuario veterinario = usuarioRepository.findById(veterinarioId)</span>
+<span class="fc" id="L54">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Veterinario no encontrado&quot;));</span>
+
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (veterinario.getRol() != Rol.VETERINARIO) {</span>
+<span class="fc" id="L57">            throw new IllegalArgumentException(&quot;El usuario asignado no tiene rol VETERINARIO&quot;);</span>
+        }
+
+        // Control de horarios: el veterinario no puede tener otra cita activa en la misma fecha y hora
+<span class="fc" id="L61">        boolean horarioOcupado = citaRepository.findByVeterinarioId(veterinarioId).stream()</span>
+<span class="fc bfc" id="L62" title="All 4 branches covered.">                .anyMatch(c -&gt; fechaHora.equals(c.getFechaHora()) &amp;&amp; !&quot;Cancelada&quot;.equals(c.getEstado()));</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (horarioOcupado) {</span>
+<span class="fc" id="L64">            throw new IllegalArgumentException(&quot;El veterinario ya tiene una cita en ese horario&quot;);</span>
+        }
+
+<span class="fc" id="L67">        Cita cita = Cita.builder()</span>
+<span class="fc" id="L68">                .mascota(mascota)</span>
+<span class="fc" id="L69">                .veterinario(veterinario)</span>
+<span class="fc" id="L70">                .fechaHora(fechaHora)</span>
+<span class="fc" id="L71">                .motivo(motivo)</span>
+<span class="fc" id="L72">                .estado(&quot;Agendada&quot;)</span>
+<span class="fc" id="L73">                .build();</span>
+
+<span class="fc" id="L75">        return citaRepository.save(cita);</span>
+    }
+
+    @Override
+    public Optional&lt;Cita&gt; obtenerCitaPorId(Long id) {
+<span class="fc" id="L80">        return citaRepository.findById(id);</span>
+    }
+
+    @Override
+    public Cita actualizarEstadoCita(Long id, String nuevoEstado) {
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        if (!ESTADOS_VALIDOS.contains(nuevoEstado)) {</span>
+<span class="fc" id="L86">            throw new IllegalArgumentException(&quot;Estado no valido: &quot; + nuevoEstado);</span>
+        }
+<span class="fc" id="L88">        return citaRepository.findById(id).map(cita -&gt; {</span>
+<span class="fc" id="L89">            cita.setEstado(nuevoEstado);</span>
+<span class="fc" id="L90">            return citaRepository.save(cita);</span>
+<span class="fc" id="L91">        }).orElseThrow(() -&gt; new IllegalArgumentException(&quot;Cita no encontrada&quot;));</span>
+    }
+
+    @Override
+    public void cancelarCita(Long id) {
+        // Se conserva el registro con estado &quot;Cancelada&quot; en lugar de eliminarlo (trazabilidad)
+<span class="fc" id="L97">        Cita cita = citaRepository.findById(id)</span>
+<span class="fc" id="L98">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Cita no encontrada&quot;));</span>
+<span class="fc" id="L99">        cita.setEstado(&quot;Cancelada&quot;);</span>
+<span class="fc" id="L100">        citaRepository.save(cita);</span>
+<span class="fc" id="L101">    }</span>
+
+    @Override
+    public List&lt;Cita&gt; listarCitasPorMascota(Long mascotaId) {
+<span class="fc" id="L105">        return citaRepository.findByMascotaId(mascotaId);</span>
+    }
+
+    @Override
+    public List&lt;Cita&gt; listarCitasPorVeterinario(Long veterinarioId) {
+<span class="fc" id="L110">        return citaRepository.findByVeterinarioId(veterinarioId);</span>
+    }
+
+    @Override
+    public List&lt;Cita&gt; listarCitasEntreFechas(LocalDateTime inicio, LocalDateTime fin) {
+<span class="fc" id="L115">        return citaRepository.findByFechaHoraBetween(inicio, fin);</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -132,6 +132,14 @@
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
 				<version>${jacoco.version}</version>
+				<configuration>
+					<!-- Fuera del alcance de esta actividad: notificaciones, recompensas y clase de arranque -->
+					<excludes>
+						<exclude>com/petsalud/backendpetsalud/BackendpetsaludApplication.class</exclude>
+						<exclude>com/petsalud/backendpetsalud/**/Notificacion*</exclude>
+						<exclude>com/petsalud/backendpetsalud/**/Recompensa*</exclude>
+					</excludes>
+				</configuration>
 				<executions>
 					<execution>
 						<id>preparar-agente</id>

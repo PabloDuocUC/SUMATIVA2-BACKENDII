@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ExpedienteMedicoServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backendpetsalud</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.backendpetsalud.service</a> &gt; <span class="el_source">ExpedienteMedicoServiceImpl.java</span></div><h1>ExpedienteMedicoServiceImpl.java</h1><pre class="source lang-java linenums">package com.petsalud.backendpetsalud.service;
+
+import com.petsalud.backendpetsalud.entity.ExpedienteMedico;
+import com.petsalud.backendpetsalud.entity.Mascota;
+import com.petsalud.backendpetsalud.entity.Rol;
+import com.petsalud.backendpetsalud.entity.Usuario;
+import com.petsalud.backendpetsalud.repository.ExpedienteMedicoRepository;
+import com.petsalud.backendpetsalud.repository.MascotaRepository;
+import com.petsalud.backendpetsalud.repository.UsuarioRepository;
+import com.petsalud.backendpetsalud.service.ExpedienteMedicoService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+<span class="fc" id="L19">public class ExpedienteMedicoServiceImpl implements ExpedienteMedicoService {</span>
+
+    @Autowired
+    private ExpedienteMedicoRepository expedienteMedicoRepository;
+
+    @Autowired
+    private MascotaRepository mascotaRepository;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Override
+    public ExpedienteMedico agregarRegistro(Long mascotaId, Long veterinarioId, ExpedienteMedico registro) {
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (registro == null) {</span>
+<span class="fc" id="L33">            throw new IllegalArgumentException(&quot;El registro medico es obligatorio&quot;);</span>
+        }
+<span class="fc bfc" id="L35" title="All 4 branches covered.">        if (registro.getDiagnostico() == null || registro.getDiagnostico().isBlank()) {</span>
+<span class="fc" id="L36">            throw new IllegalArgumentException(&quot;El diagnostico es obligatorio&quot;);</span>
+        }
+<span class="fc bfc" id="L38" title="All 4 branches covered.">        if (registro.getTratamiento() == null || registro.getTratamiento().isBlank()) {</span>
+<span class="fc" id="L39">            throw new IllegalArgumentException(&quot;El tratamiento es obligatorio&quot;);</span>
+        }
+<span class="fc" id="L41">        Mascota mascota = mascotaRepository.findById(mascotaId)</span>
+<span class="fc" id="L42">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Mascota no encontrada&quot;));</span>
+
+<span class="fc" id="L44">        Usuario veterinario = usuarioRepository.findById(veterinarioId)</span>
+<span class="fc" id="L45">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Veterinario no encontrado&quot;));</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (veterinario.getRol() != Rol.VETERINARIO) {</span>
+<span class="fc" id="L47">            throw new IllegalArgumentException(&quot;Solo un VETERINARIO puede registrar en el expediente medico&quot;);</span>
+        }
+
+<span class="fc" id="L50">        registro.setMascota(mascota);</span>
+<span class="fc" id="L51">        registro.setVeterinario(veterinario);</span>
+<span class="fc" id="L52">        registro.setFecha(LocalDateTime.now());</span>
+
+<span class="fc" id="L54">        return expedienteMedicoRepository.save(registro);</span>
+    }
+
+    @Override
+    public Optional&lt;ExpedienteMedico&gt; obtenerRegistroPorId(Long id) {
+<span class="fc" id="L59">        return expedienteMedicoRepository.findById(id);</span>
+    }
+
+    @Override
+    public List&lt;ExpedienteMedico&gt; listarRegistrosPorMascota(Long mascotaId) {
+<span class="fc" id="L64">        return expedienteMedicoRepository.findByMascotaId(mascotaId);</span>
+    }
+
+    @Override
+    public void eliminarRegistro(Long id) {
+<span class="fc" id="L69">        expedienteMedicoRepository.deleteById(id);</span>
+<span class="fc" id="L70">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

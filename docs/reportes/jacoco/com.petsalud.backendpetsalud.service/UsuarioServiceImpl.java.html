@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backendpetsalud</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.backendpetsalud.service</a> &gt; <span class="el_source">UsuarioServiceImpl.java</span></div><h1>UsuarioServiceImpl.java</h1><pre class="source lang-java linenums">package com.petsalud.backendpetsalud.service;
+
+import com.petsalud.backendpetsalud.entity.Usuario;
+import com.petsalud.backendpetsalud.repository.UsuarioRepository;
+import com.petsalud.backendpetsalud.service.UsuarioService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+@Service
+<span class="fc" id="L15">public class UsuarioServiceImpl implements UsuarioService {</span>
+
+<span class="fc" id="L17">    private static final Pattern EMAIL = Pattern.compile(&quot;^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$&quot;);</span>
+    private static final int LARGO_MINIMO_PASSWORD = 8;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Override
+    public Usuario registrarUsuario(Usuario usuario) {
+<span class="fc" id="L28">        validarDatos(usuario);</span>
+        // Verificar si el email ya está registrado
+<span class="fc" id="L30">        Optional&lt;Usuario&gt; usuarioExistente = usuarioRepository.findByEmail(usuario.getEmail());</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (usuarioExistente.isPresent()) {</span>
+<span class="fc" id="L32">            throw new IllegalArgumentException(&quot;El email ya está registrado&quot;);</span>
+        }
+        // La contrasena se almacena cifrada con BCrypt (coherente con SecurityConfig)
+<span class="fc" id="L35">        usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));</span>
+<span class="fc" id="L36">        return usuarioRepository.save(usuario);</span>
+    }
+
+    private void validarDatos(Usuario usuario) {
+<span class="fc bfc" id="L40" title="All 4 branches covered.">        if (usuario.getEmail() == null || !EMAIL.matcher(usuario.getEmail().trim()).matches()) {</span>
+<span class="fc" id="L41">            throw new IllegalArgumentException(&quot;El email no tiene un formato valido&quot;);</span>
+        }
+<span class="fc bfc" id="L43" title="All 4 branches covered.">        if (usuario.getNombre() == null || usuario.getNombre().isBlank()) {</span>
+<span class="fc" id="L44">            throw new IllegalArgumentException(&quot;El nombre es obligatorio&quot;);</span>
+        }
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (usuario.getRol() == null) {</span>
+<span class="fc" id="L47">            throw new IllegalArgumentException(&quot;El rol es obligatorio (CLIENTE, VETERINARIO o ADMIN)&quot;);</span>
+        }
+<span class="fc bfc" id="L49" title="All 4 branches covered.">        if (usuario.getPassword() == null || usuario.getPassword().length() &lt; LARGO_MINIMO_PASSWORD) {</span>
+<span class="fc" id="L50">            throw new IllegalArgumentException(&quot;La contrasena debe tener al menos &quot; + LARGO_MINIMO_PASSWORD + &quot; caracteres&quot;);</span>
+        }
+<span class="fc" id="L52">    }</span>
+
+    @Override
+    public Optional&lt;Usuario&gt; obtenerUsuarioPorId(Long id) {
+<span class="fc" id="L56">        return usuarioRepository.findById(id);</span>
+    }
+
+    @Override
+    public Optional&lt;Usuario&gt; obtenerUsuarioPorEmail(String email) {
+<span class="fc" id="L61">        return usuarioRepository.findByEmail(email);</span>
+    }
+
+    @Override
+    public Usuario actualizarUsuario(Long id, Usuario usuarioActualizado) {
+<span class="fc" id="L66">        return usuarioRepository.findById(id).map(usuario -&gt; {</span>
+<span class="fc" id="L67">            usuario.setNombre(usuarioActualizado.getNombre());</span>
+<span class="fc" id="L68">            usuario.setApellido(usuarioActualizado.getApellido());</span>
+<span class="fc" id="L69">            usuario.setTelefono(usuarioActualizado.getTelefono());</span>
+<span class="fc" id="L70">            usuario.setDireccion(usuarioActualizado.getDireccion());</span>
+            // No actualizar email ni password aquí por seguridad
+<span class="fc" id="L72">            return usuarioRepository.save(usuario);</span>
+<span class="fc" id="L73">        }).orElseThrow(() -&gt; new IllegalArgumentException(&quot;Usuario no encontrado&quot;));</span>
+    }
+
+    @Override
+    public void eliminarUsuario(Long id) {
+<span class="fc" id="L78">        usuarioRepository.deleteById(id);</span>
+<span class="fc" id="L79">    }</span>
+
+    @Override
+    public List&lt;Usuario&gt; listarUsuarios() {
+<span class="fc" id="L83">        return usuarioRepository.findAll();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
