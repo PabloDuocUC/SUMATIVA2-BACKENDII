@@ -61,6 +61,7 @@ Requiere MySQL. Variables opcionales: `DB_URL`, `DB_USER`, `DB_PASSWORD` (por de
 2. **Correcciones guiadas por las pruebas**: control de horarios, cancelación por estado, validaciones, cifrado de contraseñas, reglas de seguridad por rol, manejo de errores y relaciones entre entidades.
 
 ## Evidencias incluidas en el repositorio
+- `EXP2_S6_PABLO GALLARDO.docx` / `.pdf` — informe técnico de la actividad.
 - `docs/capturas/` — capturas de la ejecución en IntelliJ (antes y después de las correcciones).
 - `docs/reportes/jacoco/index.html` — reporte de cobertura (99 % líneas, 98 % instrucciones, 96 % ramas).
 - `docs/reportes/surefire-report.html` — reporte de resultados (126 pruebas, 100 % de éxito).
